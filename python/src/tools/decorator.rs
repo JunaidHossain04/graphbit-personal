@@ -240,10 +240,9 @@ fn map_python_type_to_json_schema(type_str: &str) -> &'static str {
 #[pyfunction]
 #[pyo3(signature = (_description=None))]
 pub(crate) fn tool(_description: Option<String>, py: Python<'_>) -> PyResult<PyObject> {
-    // Create a simple decorator that just returns the function
-    // The actual registration happens when the node processes the tools
+    // Create a Python function that will act as the decorator
     let decorator_func = py.eval(
-        c"lambda func: func", // Simple pass-through decorator
+        c"lambda func: func", // For now, just return the function as-is
         None,
         None,
     )?;

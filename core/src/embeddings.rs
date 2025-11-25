@@ -63,24 +63,24 @@ impl EmbeddingInput {
     /// Get the texts as a vector
     pub fn as_texts(&self) -> Vec<&str> {
         match self {
-            Self::Single(text) => vec![text.as_str()],
-            Self::Multiple(texts) => texts.iter().map(|s| s.as_str()).collect(),
+            EmbeddingInput::Single(text) => vec![text.as_str()],
+            EmbeddingInput::Multiple(texts) => texts.iter().map(|s| s.as_str()).collect(),
         }
     }
 
     /// Get the number of texts
     pub fn len(&self) -> usize {
         match self {
-            Self::Single(_) => 1,
-            Self::Multiple(texts) => texts.len(),
+            EmbeddingInput::Single(_) => 1,
+            EmbeddingInput::Multiple(texts) => texts.len(),
         }
     }
 
     /// Check if empty
     pub fn is_empty(&self) -> bool {
         match self {
-            Self::Single(text) => text.is_empty(),
-            Self::Multiple(texts) => texts.is_empty(),
+            EmbeddingInput::Single(text) => text.is_empty(),
+            EmbeddingInput::Multiple(texts) => texts.is_empty(),
         }
     }
 }

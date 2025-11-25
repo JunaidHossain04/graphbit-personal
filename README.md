@@ -34,7 +34,7 @@ Designed to run **multi-agent workflows in parallel**, Graphbit persists memory 
 - **Tool Selection** - LLMs intelligently select tools based on descriptions
 - **Type Safety** - Strong typing throughout the execution pipeline
 - **Reliability** - Circuit breakers, retry policies, and error handling
-- **Multi-LLM Support** - OpenAI, Azure OpenAI, Anthropic, OpenRouter, DeepSeek, Replicate, Ollama, TogetherAI
+- **Multi-LLM Support** - OpenAI, Anthropic, OpenRouter, DeepSeek, Ollama
 - **Resource Management** - Concurrency controls and memory optimization
 - **Observability** - Built-in metrics and execution tracing
 
@@ -59,8 +59,10 @@ Install Poetry
 curl -sSL https://install.python-poetry.org | python3 -
 ```
 
-Install dependencies (recommended to use a Python virtual environment)
+Set up poetry environment, then install dependencies
 ```bash
+poetry env use python3.11   # Supports from python 3.10 to 3.13
+source $(poetry env info --path)/bin/activate
 poetry install --no-root
 ```
 
@@ -80,7 +82,6 @@ First, set up your API keys:
 ```bash
 export OPENAI_API_KEY=your_openai_api_key_here
 export ANTHROPIC_API_KEY=your_anthropic_api_key_here
-export REPLICATE_API_KEY=your_replicate_api_token_here
 ```
 
 > **Security Note**: Never commit API keys to version control. Always use environment variables or secure secret management.
@@ -160,6 +161,6 @@ We welcome contributions. To get started, please see the [Contributing](CONTRIBU
 
 GraphBit is built by a wonderful community of researchers and engineers.
 
-<a href="https://github.com/Infinitibit/graphbit/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=Infinitibit/graphbit" />
+<a href="https://github.com/InfinitiBit/graphbit/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=InfinitiBit/graphbit&columns=10" />
 </a>

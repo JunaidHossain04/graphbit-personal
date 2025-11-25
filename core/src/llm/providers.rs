@@ -30,17 +30,6 @@ pub enum LlmConfig {
         /// Optional custom base URL
         base_url: Option<String>,
     },
-    /// `Azure OpenAI` LLM provider configuration
-    AzureOpenAI {
-        /// API key for authentication
-        api_key: String,
-        /// Deployment name to use
-        deployment_name: String,
-        /// `Azure OpenAI` endpoint URL
-        endpoint: String,
-        /// API version to use
-        api_version: String,
-    },
     /// `DeepSeek` LLM provider configuration
     DeepSeek {
         /// API key for authentication
@@ -97,57 +86,12 @@ pub enum LlmConfig {
         /// Optional custom base URL
         base_url: Option<String>,
     },
-    /// `Replicate` LLM provider configuration
-    Replicate {
-        /// API key for authentication
-        api_key: String,
-        /// Model name to use (e.g., "lucataco/glaive-function-calling-v1", "homanp/llama-2-13b-function-calling")
-        model: String,
-        /// Optional custom base URL
-        base_url: Option<String>,
-        /// Optional model version (if not specified, uses latest)
-        version: Option<String>,
-    },
-    /// `TogetherAI` LLM provider configuration
-    TogetherAi {
-        /// API key for authentication
-        api_key: String,
-        /// Model name to use (e.g., "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo", "mistralai/Mixtral-8x7B-Instruct-v0.1")
-        model: String,
-        /// Optional custom base URL
-        base_url: Option<String>,
-    },
-    /// `xAI` LLM provider configuration for Grok models
-    Xai {
-        /// API key for authentication
-        api_key: String,
-        /// Model name to use (e.g., "grok-4", "grok-3", "grok-code-fast-1")
-        model: String,
-        /// Optional custom base URL
-        base_url: Option<String>,
-    },
-    /// `AI21` LLM provider configuration
-    Ai21 {
-        /// API key for authentication
-        api_key: String,
-        /// Model name to use
-        model: String,
-        /// Optional custom base URL
-        base_url: Option<String>,
-        /// Optional custom organization
-        organization: Option<String>,
-    },
     /// Custom LLM provider configuration
     Custom {
         /// Provider type identifier
         provider_type: String,
         /// Custom configuration parameters
         config: HashMap<String, serde_json::Value>,
-    },
-    /// Unconfigured state - requires explicit configuration
-    Unconfigured {
-        /// Error message explaining the configuration requirement
-        message: String,
     },
 }
 
@@ -168,35 +112,6 @@ impl LlmConfig {
             api_key: api_key.into(),
             model: model.into(),
             base_url: None,
-        }
-    }
-
-    /// Create `Azure OpenAI` configuration
-    pub fn azure_openai(
-        api_key: impl Into<String>,
-        deployment_name: impl Into<String>,
-        endpoint: impl Into<String>,
-        api_version: impl Into<String>,
-    ) -> Self {
-        Self::AzureOpenAI {
-            api_key: api_key.into(),
-            deployment_name: deployment_name.into(),
-            endpoint: endpoint.into(),
-            api_version: api_version.into(),
-        }
-    }
-
-    /// Create `Azure OpenAI` configuration with default API version
-    pub fn azure_openai_with_defaults(
-        api_key: impl Into<String>,
-        deployment_name: impl Into<String>,
-        endpoint: impl Into<String>,
-    ) -> Self {
-        Self::AzureOpenAI {
-            api_key: api_key.into(),
-            deployment_name: deployment_name.into(),
-            endpoint: endpoint.into(),
-            api_version: "2024-10-21".to_string(),
         }
     }
 
@@ -263,72 +178,6 @@ impl LlmConfig {
         }
     }
 
-    /// Create `Replicate` configuration
-    pub fn replicate(api_key: impl Into<String>, model: impl Into<String>) -> Self {
-        Self::Replicate {
-            api_key: api_key.into(),
-            model: model.into(),
-            base_url: None,
-            version: None,
-        }
-    }
-
-    /// Create `Replicate` configuration with version
-    pub fn replicate_with_version(
-        api_key: impl Into<String>,
-        model: impl Into<String>,
-        version: impl Into<String>,
-    ) -> Self {
-        Self::Replicate {
-            api_key: api_key.into(),
-            model: model.into(),
-            base_url: None,
-            version: Some(version.into()),
-        }
-    }
-
-    /// Create `TogetherAI` configuration
-    pub fn togetherai(api_key: impl Into<String>, model: impl Into<String>) -> Self {
-        Self::TogetherAi {
-            api_key: api_key.into(),
-            model: model.into(),
-            base_url: None,
-        }
-    }
-
-    /// Create `xAI` configuration for Grok models
-    pub fn xai(api_key: impl Into<String>, model: impl Into<String>) -> Self {
-        Self::Xai {
-            api_key: api_key.into(),
-            model: model.into(),
-            base_url: None,
-        }
-    }
-
-    /// Create `AI21` configuration
-    pub fn ai21(api_key: impl Into<String>, model: impl Into<String>) -> Self {
-        Self::Ai21 {
-            api_key: api_key.into(),
-            model: model.into(),
-            base_url: None,
-            organization: None,
-        }
-    }
-
-    /// Create `AI21` configuration with organization
-    pub fn ai21_with_organization(
-        api_key: impl Into<String>,
-        model: impl Into<String>,
-        organization: impl Into<String>,
-    ) -> Self {
-        Self::Ai21 {
-            api_key: api_key.into(),
-            model: model.into(),
-            base_url: None,
-            organization: Some(organization.into()),
-        }
-    }
-
     /// Create `Ollama` configuration
     pub fn ollama(model: impl Into<String>) -> Self {
         Self::Ollama {
@@ -348,56 +197,43 @@ impl LlmConfig {
     /// Get the provider name
     pub fn provider_name(&self) -> &str {
         match self {
-            Self::OpenAI { .. } => "openai",
-            Self::Anthropic { .. } => "anthropic",
-            Self::AzureOpenAI { .. } => "azure_openai",
-            Self::DeepSeek { .. } => "deepseek",
-            Self::HuggingFace { .. } => "huggingface",
-            Self::Ollama { .. } => "ollama",
-            Self::Perplexity { .. } => "perplexity",
-            Self::OpenRouter { .. } => "openrouter",
-            Self::Fireworks { .. } => "fireworks",
-            Self::Replicate { .. } => "replicate",
-            Self::TogetherAi { .. } => "togetherai",
-            Self::Xai { .. } => "xai",
-            Self::Ai21 { .. } => "ai21",
-            Self::Custom { provider_type, .. } => provider_type,
-            Self::Unconfigured { .. } => "unconfigured",
+            LlmConfig::OpenAI { .. } => "openai",
+            LlmConfig::Anthropic { .. } => "anthropic",
+            LlmConfig::DeepSeek { .. } => "deepseek",
+            LlmConfig::HuggingFace { .. } => "huggingface",
+            LlmConfig::Ollama { .. } => "ollama",
+            LlmConfig::Perplexity { .. } => "perplexity",
+            LlmConfig::OpenRouter { .. } => "openrouter",
+            LlmConfig::Fireworks { .. } => "fireworks",
+            LlmConfig::Custom { provider_type, .. } => provider_type,
         }
     }
 
     /// Get the model name
     pub fn model_name(&self) -> &str {
         match self {
-            Self::OpenAI { model, .. } => model,
-            Self::Anthropic { model, .. } => model,
-            Self::AzureOpenAI {
-                deployment_name, ..
-            } => deployment_name,
-            Self::DeepSeek { model, .. } => model,
-            Self::HuggingFace { model, .. } => model,
-            Self::Ollama { model, .. } => model,
-            Self::Perplexity { model, .. } => model,
-            Self::OpenRouter { model, .. } => model,
-            Self::Fireworks { model, .. } => model,
-            Self::Replicate { model, .. } => model,
-            Self::TogetherAi { model, .. } => model,
-            Self::Xai { model, .. } => model,
-            Self::Ai21 { model, .. } => model,
-            Self::Custom { config, .. } => config
+            LlmConfig::OpenAI { model, .. } => model,
+            LlmConfig::Anthropic { model, .. } => model,
+            LlmConfig::DeepSeek { model, .. } => model,
+            LlmConfig::HuggingFace { model, .. } => model,
+            LlmConfig::Ollama { model, .. } => model,
+            LlmConfig::Perplexity { model, .. } => model,
+            LlmConfig::OpenRouter { model, .. } => model,
+            LlmConfig::Fireworks { model, .. } => model,
+            LlmConfig::Custom { config, .. } => config
                 .get("model")
                 .and_then(|v| v.as_str())
                 .unwrap_or("unknown"),
-            Self::Unconfigured { .. } => "none",
         }
     }
 }
 
 impl Default for LlmConfig {
-    /// Default configuration requires explicit setup - no hardcoded provider defaults
+    /// Default configuration uses Ollama with llama3.2 model for local development
     fn default() -> Self {
-        Self::Unconfigured {
-            message: "LLM provider not configured. Please explicitly set an LLM configuration using LlmConfig::openai(), LlmConfig::anthropic(), etc.".to_string(),
+        Self::Ollama {
+            model: "llama3.2".to_string(),
+            base_url: None,
         }
     }
 }

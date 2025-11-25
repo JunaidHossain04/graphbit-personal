@@ -50,16 +50,16 @@ impl HuggingFaceProvider {
         for message in messages {
             match message.role {
                 LlmRole::System => {
-                    writeln!(formatted, "System: {}", message.content).unwrap();
+                    write!(formatted, "System: {}\n", message.content).unwrap();
                 }
                 LlmRole::User => {
-                    writeln!(formatted, "User: {}", message.content).unwrap();
+                    write!(formatted, "User: {}\n", message.content).unwrap();
                 }
                 LlmRole::Assistant => {
-                    writeln!(formatted, "Assistant: {}", message.content).unwrap();
+                    write!(formatted, "Assistant: {}\n", message.content).unwrap();
                 }
                 LlmRole::Tool => {
-                    writeln!(formatted, "Tool: {}", message.content).unwrap();
+                    write!(formatted, "Tool: {}\n", message.content).unwrap();
                 }
             }
         }

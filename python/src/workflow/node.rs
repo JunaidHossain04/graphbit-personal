@@ -10,7 +10,6 @@ use pyo3::prelude::*;
 use pyo3::types::{PyList, PyTuple};
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::fmt::Write;
 
 // Global tool registry for storing Python tool functions
 thread_local! {
@@ -322,14 +321,12 @@ impl Node {
                 )
             };
 
-            writeln!(
-                summary,
-                "{}. {} -> {}",
+            summary.push_str(&format!(
+                "{}. {} -> {}\n",
                 i + 1,
                 result.tool_name,
                 output_text
-            )
-            .unwrap();
+            ));
         }
 
         Ok(summary)
@@ -959,7 +956,7 @@ pub(crate) fn execute_production_tool_calls(
     let mut results = Vec::new();
 
     // Execute each tool call
-    for tool_call in tool_calls.iter() {
+    for tool_call in tool_calls {
         if let (Some(tool_name), Some(parameters)) = (
             tool_call.get("tool_name").and_then(|v| v.as_str()),
             tool_call.get("parameters").and_then(|v| v.as_object()),

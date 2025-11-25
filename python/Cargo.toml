@@ -6,7 +6,6 @@ futures.workspace = true
 num_cpus.workspace = true
 pyo3.workspace = true
 pyo3-async-runtimes.workspace = true
-pythonize.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -34,7 +33,7 @@ workspace = true
 
 [package]
 description = "Production-grade Python bindings for GraphBit agentic workflow automation"
-name = "graphbit"
+name = "graphbit-python"
 publish = false
 authors.workspace = true
 categories.workspace = true

@@ -417,20 +417,20 @@ impl WorkflowState {
     pub fn is_terminal(&self) -> bool {
         matches!(
             self,
-            Self::Completed | Self::Failed { .. } | Self::Cancelled
+            WorkflowState::Completed | WorkflowState::Failed { .. } | WorkflowState::Cancelled
         )
     }
 
     /// Check if the workflow is currently running
     #[inline]
     pub fn is_running(&self) -> bool {
-        matches!(self, Self::Running { .. })
+        matches!(self, WorkflowState::Running { .. })
     }
 
     /// Check if the workflow is paused
     #[inline]
     pub fn is_paused(&self) -> bool {
-        matches!(self, Self::Paused { .. })
+        matches!(self, WorkflowState::Paused { .. })
     }
 }
 

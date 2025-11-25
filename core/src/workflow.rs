@@ -265,7 +265,7 @@ impl WorkflowExecutor {
     }
 
     /// Resolve LLM configuration for a node with hierarchical priority
-    /// Priority: Node-level config > Executor-level config > ERROR (no defaults)
+    /// Priority: Node-level config > Executor-level config > Default
     fn resolve_llm_config_for_node(
         &self,
         node_config: &std::collections::HashMap<String, serde_json::Value>,
@@ -295,11 +295,13 @@ impl WorkflowExecutor {
             return executor_config.clone();
         }
 
-        // 3. No default fallback - require explicit configuration as requested by user
-        tracing::error!("No LLM configuration found - neither node-level nor executor-level config provided. System requires explicit configuration.");
-        crate::llm::LlmConfig::Unconfigured {
-            message: "No LLM configuration provided. The system requires explicit configuration from program or user input rather than hardcoded defaults.".to_string()
-        }
+        // 3. Use default configuration (lowest priority)
+        let default_config = crate::llm::LlmConfig::default();
+        tracing::debug!(
+            "Using default LLM configuration: {:?}",
+            default_config.provider_name()
+        );
+        default_config
     }
 
     /// Get or create circuit breaker for an agent
@@ -370,10 +372,8 @@ impl WorkflowExecutor {
                 if !agent_exists {
                     // Find the node configuration for this agent to extract system_prompt and LLM config
                     let mut system_prompt = String::new();
-                    let mut resolved_llm_config = self.default_llm_config.clone()
-                        .unwrap_or_else(|| crate::llm::LlmConfig::Unconfigured {
-                            message: "No LLM configuration provided for agent creation. Please explicitly configure an LLM provider.".to_string()
-                        });
+                    let mut resolved_llm_config =
+                        self.default_llm_config.clone().unwrap_or_default();
 
                     for node in workflow.graph.get_nodes().values() {
                         if let NodeType::Agent {
@@ -473,7 +473,7 @@ impl WorkflowExecutor {
         }
 
         // Execute nodes in dependency-aware batches (parents before children)
-        let batches = Self::create_dependency_batches(&workflow.graph).await?;
+        let batches = self.create_dependency_batches(&workflow.graph).await?;
         tracing::info!(
             batch_count = batches.len(),
             "Planned dependency-aware batches"
@@ -884,6 +884,19 @@ impl WorkflowExecutor {
                 available_output_keys = ?available_keys,
                 "Implicit preamble: checking direct parents and available outputs"
             );
+
+            // Build a set of keys to include: each parent by id and by name (if known)
+            let mut include_keys: Vec<String> = Vec::new();
+            if let Some(map) = id_name_obj {
+                for pid in &parent_ids {
+                    include_keys.push(pid.clone());
+                    if let Some(name_val) = map.get(pid).and_then(|v| v.as_str()) {
+                        include_keys.push(name_val.to_string());
+                    }
+                }
+            } else {
+                include_keys.extend(parent_ids.iter().cloned());
+            }
 
             // Preserve order by iterating parent_ids, using id->name for titles, and fetching outputs by key
             for pid in &parent_ids {
@@ -1428,6 +1441,7 @@ impl WorkflowExecutor {
 
     /// Create batches that strictly respect dependencies: only direct-ready nodes per layer
     async fn create_dependency_batches(
+        &self,
         graph: &WorkflowGraph,
     ) -> GraphBitResult<Vec<Vec<WorkflowNode>>> {
         use std::collections::HashSet;

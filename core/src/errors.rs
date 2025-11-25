@@ -215,23 +215,23 @@ impl GraphBitError {
     pub fn is_retryable(&self) -> bool {
         matches!(
             self,
-            Self::Network { .. }
-                | Self::RateLimit { .. }
-                | Self::LlmProvider { .. }
-                | Self::Llm { .. }
+            GraphBitError::Network { .. }
+                | GraphBitError::RateLimit { .. }
+                | GraphBitError::LlmProvider { .. }
+                | GraphBitError::Llm { .. }
         )
     }
 
     /// Get retry delay in seconds for retryable errors
     pub fn retry_delay(&self) -> Option<u64> {
         match self {
-            Self::RateLimit {
+            GraphBitError::RateLimit {
                 retry_after_seconds,
                 ..
             } => Some(*retry_after_seconds),
-            Self::Network { .. } => Some(1),
-            Self::LlmProvider { .. } => Some(2),
-            Self::Llm { .. } => Some(1),
+            GraphBitError::Network { .. } => Some(1),
+            GraphBitError::LlmProvider { .. } => Some(2),
+            GraphBitError::Llm { .. } => Some(1),
             _ => None,
         }
     }
