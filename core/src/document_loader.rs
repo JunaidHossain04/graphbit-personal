@@ -678,18 +678,21 @@ impl DocumentLoader {
 
     /// Extract content from PDF files
     async fn extract_pdf_content(file_path: &str) -> GraphBitResult<String> {
-        // Read the PDF file into memory
-        let bytes = std::fs::read(file_path).map_err(|e| {
-            GraphBitError::validation("document_loader", format!("Failed to read PDF file: {e}"))
+        use lopdf::Document;
+
+        let doc = Document::load(file_path).map_err(|e| {
+            GraphBitError::validation("document_loader", format!("Failed to open PDF file: {e}"))
         })?;
 
-        // Use pdf-extract for better text extraction with proper Unicode support
-        let text_content = pdf_extract::extract_text_from_mem(&bytes).map_err(|e| {
-            GraphBitError::validation(
-                "document_loader",
-                format!("Failed to extract text from PDF: {e}"),
-            )
-        })?;
+        let mut text_content = String::new();
+
+        // Extract text from each page
+        for page_id in doc.get_pages().keys() {
+            if let Ok(page_text) = doc.extract_text(&[*page_id]) {
+                text_content.push_str(&page_text);
+                text_content.push('\n');
+            }
+        }
 
         if text_content.trim().is_empty() {
             return Err(GraphBitError::validation(
